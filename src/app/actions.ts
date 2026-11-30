@@ -11,6 +11,8 @@ import { createCampaign, launchCampaign } from "@/lib/campaigns";
 import { tick } from "@/lib/scheduler";
 import type { Segment } from "@/lib/segments";
 import { isValidShopDomain, registerShopManually } from "@/lib/shopify";
+import { FLOW_KEYS, type FlowKey } from "@/db/schema";
+import { FLOW_META } from "@/lib/flow-meta";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
@@ -65,19 +67,32 @@ export async function sendCampaignNowAction(f: FormData) {
   revalidatePath(`/campaigns/${id}`);
 }
 
+const wired = (key: FlowKey) => FLOW_META[key]?.wired;
+
 export async function updateFlowAction(f: FormData) {
-  const key = str(f, "key") as "welcome" | "abandoned_cart";
+  const key = str(f, "key") as FlowKey;
+  if (!FLOW_KEYS.includes(key)) return;
   getDb()
     .update(schema.flows)
     .set({
-      enabled: f.get("enabled") === "on",
+      enabled: f.get("enabled") === "on" && wired(key),
       delayMinutes: Math.max(0, Number(str(f, "delayMinutes")) || 0),
       body: str(f, "body"),
       mediaUrl: str(f, "mediaUrl") || null,
     })
     .where(eq(schema.flows.key, key))
     .run();
-  revalidatePath("/flows");
+  revalidatePath("/flows", "layout");
+}
+
+export async function toggleFlowAction(f: FormData) {
+  const key = str(f, "key") as FlowKey;
+  if (!FLOW_KEYS.includes(key) || !wired(key)) return;
+  const db = getDb();
+  const row = db.select().from(schema.flows).where(eq(schema.flows.key, key)).get();
+  if (!row) return;
+  db.update(schema.flows).set({ enabled: !row.enabled }).where(eq(schema.flows.key, key)).run();
+  revalidatePath("/", "layout");
 }
 
 export async function connectShopAction(f: FormData) {

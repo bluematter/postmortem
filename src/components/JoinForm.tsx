@@ -32,11 +32,11 @@ export function JoinForm({ consent }: { consent: string }) {
   if (state === "done") return <p>Check your phone and reply Y to confirm.</p>;
   return (
     <form onSubmit={submit} className="stack">
-      <label>
+      <label className="field">
         First name
         <input name="firstName" />
       </label>
-      <label>
+      <label className="field">
         Mobile number
         <input name="phone" type="tel" required />
       </label>
@@ -44,8 +44,8 @@ export function JoinForm({ consent }: { consent: string }) {
         <input type="checkbox" name="consent" required style={{ marginTop: 3 }} />
         <span className="small">{consent}</span>
       </label>
-      {state === "error" && <div className="notice small">{error}</div>}
-      <button disabled={state === "busy"}>Sign up</button>
+      {state === "error" && <div className="note warn small">{error}</div>}
+      <button className="primary" disabled={state === "busy"}>Sign up</button>
     </form>
   );
 }
