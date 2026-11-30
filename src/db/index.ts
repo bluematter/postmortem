@@ -58,6 +58,16 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS messages_queue ON messages(status, send_after);
 CREATE INDEX IF NOT EXISTS messages_phone ON messages(phone, sent_at);
+CREATE INDEX IF NOT EXISTS messages_sub ON messages(subscriber_id, sent_at);
+CREATE INDEX IF NOT EXISTS messages_campaign ON messages(campaign_id);
+CREATE TABLE IF NOT EXISTS clicks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  subscriber_id INTEGER,
+  url TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS clicks_message ON clicks(message_id);
 CREATE TABLE IF NOT EXISTS campaigns (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
@@ -79,6 +89,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total REAL,
   created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS orders_sub ON orders(subscriber_id, created_at);
 CREATE TABLE IF NOT EXISTS order_items (
   order_id TEXT NOT NULL,
   product_id TEXT NOT NULL,

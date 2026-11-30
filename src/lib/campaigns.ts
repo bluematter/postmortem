@@ -36,12 +36,18 @@ export function launchCampaign(id: number) {
   if (!c || c.status === "sending" || c.status === "sent") return 0;
   db.update(campaigns).set({ status: "sending" }).where(eq(campaigns.id, id)).run();
   const recipients = resolveSegment(parseSegment(c.segment));
+  // {{cart_url}} in a campaign: the person's latest open checkout, or the store when they have none.
+  const shop = db.select().from(schema.shops).get();
+  const openCart = db.$client.prepare(
+    "select cart_url from checkouts where subscriber_id = ? and completed_at is null and cart_url is not null order by created_at desc limit 1",
+  );
   for (const sub of recipients) {
+    const cart = (openCart.get(sub.id) as { cart_url: string } | undefined)?.cart_url ?? (shop ? `https://${shop.domain}` : "");
     enqueue({
       phone: sub.phone,
       subscriberId: sub.id,
       kind: "marketing",
-      body: fillTemplate(c.body, { first_name: sub.firstName || "there" }),
+      body: fillTemplate(c.body, { first_name: sub.firstName || "there", cart_url: cart }),
       mediaUrl: c.mediaUrl,
       campaignId: c.id,
     });

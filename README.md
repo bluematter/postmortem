@@ -9,7 +9,8 @@ Status: v0.1. It works end to end, and plenty is still rough. See [What is not d
 ```bash
 pnpm install
 cp .env.example .env.local   # optional, everything works with no keys
-pnpm seed                    # demo subscribers, orders and two campaigns
+pnpm seed                    # demo store: Northbound Coffee Co., ~3,700 subscribers, 90 days of sends and orders
+                             # (refuses a non-empty database; `pnpm seed --reset` wipes and reseeds)
 pnpm dev                     # http://localhost:3200
 ```
 

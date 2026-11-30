@@ -102,8 +102,11 @@ export const checkouts = sqliteTable("checkouts", {
   completedAt: text("completed_at"),
 });
 
+export const FLOW_KEYS = ["welcome", "abandoned_cart", "browse_abandon", "post_purchase", "winback"] as const;
+export type FlowKey = (typeof FLOW_KEYS)[number];
+
 export const flows = sqliteTable("flows", {
-  key: text("key", { enum: ["welcome", "abandoned_cart"] }).primaryKey(),
+  key: text("key", { enum: FLOW_KEYS }).primaryKey(),
   enabled: integer("enabled", { mode: "boolean" }).notNull(),
   delayMinutes: integer("delay_minutes").notNull(),
   body: text("body").notNull(),
@@ -112,11 +115,20 @@ export const flows = sqliteTable("flows", {
 
 export const flowJobs = sqliteTable("flow_jobs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  flow: text("flow", { enum: ["welcome", "abandoned_cart"] }).notNull(),
+  flow: text("flow", { enum: FLOW_KEYS }).notNull(),
   subscriberId: integer("subscriber_id").notNull(),
   checkoutToken: text("checkout_token"),
   runAt: text("run_at").notNull(),
   status: text("status", { enum: ["pending", "done", "cancelled"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+// One row per tracked link click. Filled by seed data today; the short link redirect is not wired yet.
+export const clicks = sqliteTable("clicks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  messageId: integer("message_id").notNull(),
+  subscriberId: integer("subscriber_id"),
+  url: text("url"),
   createdAt: text("created_at").notNull(),
 });
 

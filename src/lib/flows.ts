@@ -1,16 +1,16 @@
 import { and, eq, lte } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import type { Subscriber } from "@/db/schema";
+import type { FlowKey, Subscriber } from "@/db/schema";
 import { nowIso } from "./time";
 import { enqueue, fillTemplate } from "./send";
 
 const { flows, flowJobs, subscribers, checkouts } = schema;
 
-export function getFlow(key: "welcome" | "abandoned_cart") {
+export function getFlow(key: FlowKey) {
   return getDb().select().from(flows).where(eq(flows.key, key)).get();
 }
 
-function schedule(flow: "welcome" | "abandoned_cart", subscriberId: number, delayMinutes: number, checkoutToken?: string) {
+function schedule(flow: FlowKey, subscriberId: number, delayMinutes: number, checkoutToken?: string) {
   return getDb()
     .insert(flowJobs)
     .values({
@@ -50,6 +50,27 @@ export function cancelAbandonedCart(checkoutToken: string) {
     .set({ status: "cancelled" })
     .where(and(eq(flowJobs.checkoutToken, checkoutToken), eq(flowJobs.status, "pending")))
     .run();
+}
+
+export function startPostPurchase(subscriberId: number) {
+  const f = getFlow("post_purchase");
+  if (!f?.enabled) return null;
+  return schedule("post_purchase", subscriberId, f.delayMinutes);
+}
+
+// Subscribers whose last order is older than the winback delay and who have not had a winback since that order.
+export function startWinbacks() {
+  const f = getFlow("winback");
+  if (!f?.enabled) return 0;
+  const cutoff = new Date(Date.now() - f.delayMinutes * 60_000).toISOString();
+  const due = getDb()
+    .$client.prepare(
+      `select s.id from subscribers s where s.status = 'subscribed' and s.last_order_at is not null and s.last_order_at < ?
+       and not exists (select 1 from flow_jobs j where j.flow = 'winback' and j.subscriber_id = s.id and j.created_at > s.last_order_at)`,
+    )
+    .all(cutoff) as { id: number }[];
+  for (const r of due) schedule("winback", r.id, 0);
+  return due.length;
 }
 
 // Turns due flow jobs into queued messages. Compliance checks happen at dispatch.

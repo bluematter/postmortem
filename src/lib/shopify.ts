@@ -5,7 +5,7 @@ import { config } from "./config";
 import { normalizePhone } from "./phone";
 import { nowIso } from "./time";
 import { findByPhone } from "./subscribers";
-import { cancelAbandonedCart, startAbandonedCart } from "./flows";
+import { cancelAbandonedCart, startAbandonedCart, startPostPurchase } from "./flows";
 
 const { shops, oauthStates, checkouts, orders, orderItems, subscribers } = schema;
 
@@ -186,6 +186,7 @@ export function handleOrder(shop: string, o: OrderPayload) {
   if (sub && (!sub.lastOrderAt || sub.lastOrderAt < createdAt)) {
     db.update(subscribers).set({ lastOrderAt: createdAt }).where(eq(subscribers.id, sub.id)).run();
   }
+  if (sub?.status === "subscribed") startPostPurchase(sub.id);
   if (o.checkout_token) {
     db.update(checkouts).set({ completedAt: createdAt }).where(eq(checkouts.token, o.checkout_token)).run();
     cancelAbandonedCart(o.checkout_token);
