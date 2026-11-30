@@ -34,7 +34,7 @@ export function keywordConsentText(storeName = config.storeName) {
 
 export const COPY = {
   confirmPrompt: (store = config.storeName) =>
-    `${store}: Reply Y to confirm you want recurring automated marketing texts. Consent is not a condition of purchase. Msg and data rates may apply. Reply HELP for help, STOP to cancel.`,
+    `${store}: Reply Y to confirm you want recurring automated marketing texts. Consent is not a condition of purchase. Msg frequency varies. Msg and data rates may apply. Reply HELP for help, STOP to cancel.`,
   stopReply: (store = config.storeName) =>
     `${store}: You are unsubscribed and will get no more messages. Reply START to rejoin.`,
   helpReply: (store = config.storeName) =>
