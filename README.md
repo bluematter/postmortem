@@ -2,6 +2,8 @@
 
 Open-source SMS marketing for Shopify stores. Collect subscribers with real consent, send campaigns, run welcome and abandoned cart flows, and keep STOP, quiet hours and frequency caps handled for you. You bring your own Twilio account. You own your data. It is one Next.js app and one SQLite file.
 
+![Demo](docs/demo.gif)
+
 ![Postmortem dashboard](docs/dashboard.png)
 
 ![Campaign composer](docs/composer.png)
