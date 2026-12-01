@@ -2,7 +2,7 @@
 export const BRAND = {
   name: "Postmortem",
   tagline: "Open-source SMS marketing for Shopify stores",
-  repoUrl: "https://github.com/your-org/postmortem-sms",
+  repoUrl: "https://github.com/aubrylabs/postmortem",
 };
 
 export const WIREFLOW_SIGNUP_URL =
